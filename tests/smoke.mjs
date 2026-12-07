@@ -104,8 +104,25 @@ try {
     0,
   );
   await visit("map");
-  await page.waitForSelector(".leaflet-interactive");
-  assert.equal(await page.locator(".leaflet-interactive").count(), 52);
+  await page.waitForSelector(".property-pin");
+  assert.equal(await page.locator(".property-pin").count(), 52);
+  const pins = page.locator(".property-pin");
+  const pinName = await pins.nth(1).getAttribute("title");
+  await pins.nth(1).evaluate((element) => element.click());
+  await page.locator(".map-card h3").filter({ hasText: pinName }).waitFor();
+  const statusFilter = page.getByLabel("Статус объекта", { exact: true });
+  await statusFilter.selectOption({ index: 1 });
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll(".property-pin").length ===
+        document.querySelectorAll(".map-row").length &&
+      document.querySelectorAll(".map-row").length > 0,
+  );
+  await statusFilter.selectOption("");
+  await page.waitForFunction(
+    () => document.querySelectorAll(".property-pin").length >= 52,
+  );
+
   await visit("buildings");
   await button("Добавить").click();
   await field("Название").fill("Тестовый дом");
